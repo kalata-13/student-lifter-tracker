@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0405">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Student Lifter — Bloodline HUD Tracker</title>
+<style>
+:root{--bg:#0B0405;--panel:#1A0A0D;--panel2:#260E13;--red:#FF2438;--darkred:#8F1220;
+--bone:#F7EDE3;--muted:#B08D8D;--line:#571A22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--bone);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background-image:repeating-linear-gradient(115deg,transparent 0 90px,rgba(255,36,56,.045) 90px 118px)}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.16em}
+h1{margin:4px 0 2px;font-size:30px;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;
+clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.card h2{margin:0 0 12px;font-size:13px;letter-spacing:.14em;color:var(--red)}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+button{font:inherit;cursor:pointer;color:var(--bone);background:var(--panel2);
+border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:700}
+button:active{transform:scale(.98)}
+.stepBtn{width:46px;height:46px;font-size:22px;padding:0;flex:none}
+.weekNum{font-size:20px;font-weight:900;text-align:center}
+.phase{color:var(--red);font-weight:800;font-size:12px;letter-spacing:.12em;text-align:center}
+.scoreRow{display:flex;gap:10px;margin-top:12px}
+.scoreBox{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+padding:12px;text-align:center}
+.scoreBox b{font-size:44px;line-height:1;display:block}
+.scoreBox span{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.14em}
+.rank{color:var(--red)}
+.bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.msg{text-align:center;font-weight:800;margin-top:10px;font-size:14px}
+.sysRow{display:flex;align-items:center;gap:10px;margin:10px 0}
+.sysRow .lab{width:86px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.sysRow .bar{flex:1;margin:0}
+.sysRow .val{width:58px;text-align:right;font-weight:800;font-size:13px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.days button{padding:10px 0;font-size:12px}
+.days button.on{background:var(--red);border-color:var(--red);color:#fff}
+.days button.done{border-color:var(--red);color:var(--red)}
+.days button.on.done{color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{text-align:left;padding:16px 14px;font-size:15px}
+.toggle small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:3px}
+.toggle.on{background:var(--red);border-color:var(--red);color:#fff}
+.toggle.on small{color:#FFD9DC}
+.stepper{display:flex;align-items:center;gap:10px;background:var(--panel2);
+border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.stepper .lab{flex:1;font-weight:700}
+.stepper .lab small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.stepper .val{font-size:19px;font-weight:900;min-width:58px;text-align:center}
+.ex{border-top:1px solid var(--line);padding:12px 0}
+.ex:first-of-type{border-top:none}
+.exHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.exHead b{font-size:16px}
+.next{color:var(--red);font-weight:900;font-size:13px;text-align:right}
+.exCtl{display:flex;gap:8px;margin-top:8px}
+.exCtl .stepper{flex:1;margin:0;padding:6px 8px}
+.exCtl .stepBtn{width:38px;height:38px;font-size:19px}
+.exCtl .val{min-width:52px;font-size:16px}
+.weekBars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:6px}
+.weekBars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.weekBars .fill{width:100%;background:var(--darkred);border-radius:5px 5px 0 0;min-height:3px}
+.weekBars .col.cur .fill{background:var(--red)}
+.weekBars .n{font-size:10px;color:var(--muted);font-weight:700}
+.fuel{background:var(--darkred);border-radius:14px;padding:14px;text-align:center;
+font-weight:900;margin-top:14px}
+.small{color:var(--muted);font-size:12px;line-height:1.55}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.danger{border-color:var(--darkred);color:#FF8A94}
+.saved{color:var(--muted);font-size:12px;text-align:center;margin-top:12px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">STUDENT LIFTER // SYSTEM</div>
+<h1>BLOODLINE HUD</h1>
+<div class="sub">Tap what you did. The system does the maths. Works offline, saves on this device.</div>
+
+<section class="card">
+<div class="row">
+<button class="stepBtn" id="weekMinus" aria-label="Previous week">−</button>
+<div class="grow"><div class="weekNum" id="weekLabel">WEEK 6</div><div class="phase" id="phaseLabel">PHASE 02 · PUSH</div></div>
+<button class="stepBtn" id="weekPlus" aria-label="Next week">+</button>
+</div>
+<div class="scoreRow">
+<div class="scoreBox"><b id="score">–</b><span>WEEK SCORE SO FAR</span></div>
+<div class="scoreBox"><b class="rank" id="rank">–</b><span>RANK</span></div>
+</div>
+<div class="bar"><i id="scoreBar"></i></div>
+<div class="msg" id="scoreMsg"></div>
+<div id="systems" style="margin-top:14px"></div>
+</section>
+
+<section class="card">
+<h2>DAILY LOG — 30 SECONDS</h2>
+<div class="days" id="days"></div>
+<div style="height:12px"></div>
+<div class="grid">
+<button class="toggle" id="t-training">Training done<small>session completed</small></button>
+<button class="toggle" id="t-study">Study block<small>45+ min deep work</small></button>
+<button class="toggle" id="t-breakfast">Breakfast anchor<small>protein hit</small></button>
+<button class="toggle" id="t-post">Post-workout anchor<small>protein hit</small></button>
+</div>
+<div class="stepper"><div class="lab">Sleep<small>last night</small></div>
+<button class="stepBtn" data-step="sleep,-0.5">−</button><div class="val" id="sleepVal"></div>
+<button class="stepBtn" data-step="sleep,0.5">+</button></div>
+<div class="stepper"><div class="lab">Bodyweight<small>kg, optional</small></div>
+<button class="stepBtn" data-step="bw,-0.1">−</button><div class="val" id="bwVal"></div>
+<button class="stepBtn" data-step="bw,0.1">+</button></div>
+</section>
+
+<section class="card">
+<h2>SESSIONS — PROGRESSION ENGINE</h2>
+<div class="small">Enter your top set. Hit the target reps and the weight levels up next time. Miss, and you repeat it and beat your reps.</div>
+<div id="exercises"></div>
+</section>
+
+<section class="card">
+<h2>12-WEEK CAMPAIGN</h2>
+<div class="weekBars" id="weekBars"></div>
+<div class="fuel" id="fuel"></div>
+</section>
+
+<section class="card">
+<h2>SETUP + BACKUP</h2>
+<div class="stepper"><div class="lab">Sessions / week<small>training target</small></div>
+<button class="stepBtn" data-setup="sessions,-1">−</button><div class="val" id="set-sessions"></div>
+<button class="stepBtn" data-setup="sessions,1">+</button></div>
+<div class="stepper"><div class="lab">Study blocks / week<small>deep-work target</small></div>
+<button class="stepBtn" data-setup="study,-1">−</button><div class="val" id="set-study"></div>
+<button class="stepBtn" data-setup="study,1">+</button></div>
+<div class="stepper"><div class="lab">Sleep target<small>hours / night</small></div>
+<button class="stepBtn" data-setup="sleep,-0.5">−</button><div class="val" id="set-sleep"></div>
+<button class="stepBtn" data-setup="sleep,0.5">+</button></div>
+<div class="actions">
+<button id="exportBtn">Export backup</button>
+<button id="importBtn">Import backup</button>
+<button id="exampleBtn">Load example data</button>
+<button id="resetBtn" class="danger">Start blank</button>
+</div>
+<input type="file" id="importFile" accept=".json,application/json">
+<p class="small">Tip: add this page to your home screen (browser menu → “Add to Home screen”) so it opens like an app. Export a backup now and then — your data lives only on this device.</p>
+<div class="saved" id="savedNote"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+const KEY="bloodline-hud-v1";
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const EXERCISES=[
+ ["Bench press",65,7,7,2.5],["Incline DB press",24,11,11,2],
+ ["Barbell row",57.5,9,9,2.5],["Lat pulldown",52,11,11,2],
+ ["Lateral raise",8,15,15,1],["Triceps pushdown",25,10,10,2.5],
+ ["Squat",80,6,6,2.5],["Romanian deadlift",90,8,8,2.5],
+ ["Overhead press",40,6,8,2.5],["Pull-ups (added kg)",5,6,8,2.5]];
+function blankDay(){return{training:false,study:false,breakfast:false,post:false,sleep:0,bw:0}}
+function blankState(){return{week:1,day:0,
+ setup:{sessions:3,study:4,sleep:7.5},
+ daily:Array.from({length:12},()=>Array.from({length:7},blankDay)),
+ exercises:EXERCISES.map(e=>({name:e[0],kg:e[1],reps:0,target:e[3],step:e[4]}))}}
+function exampleState(){
+ const s=blankState();s.week=6;s.day=4;
+ let seed=6;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ for(let w=0;w<6;w++)for(let d=0;d<7;d++){
+   if(w===5&&d>4)continue;
+   const day=s.daily[w][d];
+   day.training=[0,2,4].includes(d)&&!(w===3&&d===4);
+   day.study=[1,3,5].includes(d)||(d===6&&w>=2);
+   const anchors=rnd()<.25?0:(rnd()<.55?1:2);
+   day.breakfast=anchors>=1;day.post=anchors>=2;
+   day.sleep=Math.round((6.5+rnd()*1.7)*2)/2;
+   if(d===0)day.bw=Math.round((71.2+w*.18+rnd()*.4)*10)/10;
+ }
+ s.exercises=EXERCISES.map(e=>({name:e[0],kg:e[1],reps:e[2],target:e[3],step:e[4]}));
+ return s;
+}
+let state;
+try{const raw=localStorage.getItem(KEY);state=raw?JSON.parse(raw):exampleState();}
+catch(e){state=exampleState();}
+let saveTimer=null;
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(state));
+ document.getElementById("savedNote").textContent="Saved on this device · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ }catch(e){document.getElementById("savedNote").textContent="This browser blocked local saving — export a backup to keep your data.";}
+}
+function weekScore(w){
+ const days=state.daily[w],st=state.setup;
+ const train=days.filter(d=>d.training).length;
+ const anchors=days.reduce((a,d)=>a+(d.breakfast?1:0)+(d.post?1:0),0);
+ const study=days.filter(d=>d.study).length;
+ const sleeps=days.filter(d=>d.sleep>0).map(d=>d.sleep);
+ const avgSleep=sleeps.length?sleeps.reduce((a,b)=>a+b,0)/sleeps.length:0;
+ const parts={
+  training:Math.round(40*Math.min(1,train/st.sessions)),
+  protein:Math.round(25*anchors/14),
+  study:Math.round(20*Math.min(1,study/st.study)),
+  sleep:sleeps.length?Math.round(15*Math.min(1,avgSleep/st.sleep)):0};
+ parts.total=parts.training+parts.protein+parts.study+parts.sleep;
+ return parts;
+}
+function rankOf(score){return score>=90?"S":score>=80?"A":score>=65?"B":score>=50?"C":"D"}
+const $=id=>document.getElementById(id);
+function render(){
+ const w=state.week-1,day=state.daily[w][state.day],parts=weekScore(w);
+ $("weekLabel").textContent="WEEK "+state.week;
+ $("phaseLabel").textContent=state.week<=4?"PHASE 01 · BUILD":state.week<=8?"PHASE 02 · PUSH":"PHASE 03 · PROVE";
+ $("score").textContent=parts.total;
+ $("rank").textContent=rankOf(parts.total);
+ $("scoreBar").style.width=parts.total+"%";
+ $("scoreMsg").textContent=parts.total>=90?"BOSS WEEK. HOLD THE LINE.":
+  parts.total>=80?"STRONG WEEK. ONE PUSH LEFT.":
+  parts.total>=65?"ON TRACK. FINISH THE QUESTS.":"SHRINK THE WEEK. KEEP THE STREAK.";
+ const sys=[["TRAINING",parts.training,40],["PROTEIN",parts.protein,25],
+            ["STUDY",parts.study,20],["SLEEP",parts.sleep,15]];
+ $("systems").innerHTML=sys.map(([lab,v,mx])=>
+  `<div class="sysRow"><div class="lab">${lab}</div><div class="bar"><i style="width:${v/mx*100}%"></i></div><div class="val">${v} / ${mx}</div></div>`).join("");
+ $("days").innerHTML=DAYS.map((d,i)=>{
+   const dd=state.daily[w][i],done=dd.training||dd.study||dd.breakfast||dd.post||dd.sleep>0;
+   return `<button data-day="${i}" class="${i===state.day?"on":""} ${done?"done":""}">${d}</button>`}).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{state.day=+b.dataset.day;save();render();});
+ for(const k of["training","study","breakfast","post"])
+   $("t-"+k).classList.toggle("on",!!day[k]);
+ $("sleepVal").textContent=day.sleep?day.sleep.toFixed(1)+"h":"—";
+ $("bwVal").textContent=day.bw?day.bw.toFixed(1):"—";
+ $("exercises").innerHTML=state.exercises.map((e,i)=>{
+   const up=e.reps>=e.target&&e.reps>0;
+   const next=e.reps===0?"LOG TOP SET":up?`LEVEL UP: ${e.kg+e.step} kg × ${e.target-2}-${e.target}`:`REPEAT ${e.kg} kg · BEAT ${e.reps}`;
+   return `<div class="ex"><div class="exHead"><b>${e.name}</b><div class="next">${next}</div></div>
+   <div class="exCtl">
+    <div class="stepper"><button class="stepBtn" data-ex="${i},kg,-${e.step}">−</button><div class="val">${e.kg} kg</div><button class="stepBtn" data-ex="${i},kg,${e.step}">+</button></div>
+    <div class="stepper"><button class="stepBtn" data-ex="${i},reps,-1">−</button><div class="val">${e.reps} reps</div><button class="stepBtn" data-ex="${i},reps,1">+</button></div>
+   </div><div class="small">Target: ${e.target} reps · step ${e.step} kg</div></div>`}).join("");
+ document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{
+   const[i,k,delta]=b.dataset.ex.split(",");const e=state.exercises[+i];
+   e[k]=Math.max(0,Math.round((e[k]+ +delta)*10)/10);save();render();});
+ $("weekBars").innerHTML=Array.from({length:12},(_,i)=>{
+   const sc=weekScore(i).total;
+   return `<div class="col ${i===w?"cur":""}"><div class="fill" style="height:${Math.max(3,sc)}%"></div><div class="n">${i+1}</div></div>`}).join("");
+ const lastBw=[...state.daily.flat()].reverse().find(d=>d.bw>0);
+ $("fuel").textContent=lastBw?`FUEL TARGET: ${Math.round(lastBw.bw*2)} g protein/day · anchors first`:
+   "FUEL TARGET: log bodyweight to calculate protein";
+ $("set-sessions").textContent=state.setup.sessions;
+ $("set-study").textContent=state.setup.study;
+ $("set-sleep").textContent=state.setup.sleep.toFixed(1)+"h";
+}
+$("weekMinus").onclick=()=>{state.week=Math.max(1,state.week-1);save();render();};
+$("weekPlus").onclick=()=>{state.week=Math.min(12,state.week+1);save();render();};
+for(const k of["training","study","breakfast","post"])
+ $("t-"+k).onclick=()=>{const d=state.daily[state.week-1][state.day];d[k]=!d[k];save();render();};
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{
+ const[k,delta]=b.dataset.step.split(",");const d=state.daily[state.week-1][state.day];
+ if(k==="sleep")d.sleep=Math.min(12,Math.max(0,Math.round(((d.sleep||7)+ +delta)*2)/2));
+ if(k==="bw")d.bw=Math.min(250,Math.max(0,Math.round(((d.bw||70)+ +delta)*10)/10));
+ save();render();});
+document.querySelectorAll("[data-setup]").forEach(b=>b.onclick=()=>{
+ const[k,delta]=b.dataset.setup.split(",");
+ state.setup[k]=Math.max(1,Math.round((state.setup[k]+ +delta)*2)/2);save();render();});
+$("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="student-lifter-backup.json";a.click();URL.revokeObjectURL(a.href);};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{try{const s=JSON.parse(t);
+   if(!s.daily||!s.exercises)throw new Error("bad file");
+   state=s;save();render();alert("Backup imported.");}
+  catch(err){alert("That file is not a Student Lifter backup.");}});};
+$("exampleBtn").onclick=()=>{if(confirm("Replace current data with example data?")){state=exampleState();save();render();}};
+$("resetBtn").onclick=()=>{if(confirm("Start blank? Export a backup first if you want to keep this data.")){state=blankState();save();render();}};
+render();save();
+if("serviceWorker" in navigator && location.protocol==="https:"){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
